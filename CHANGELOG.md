@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0
+
+First version, for scanner firmware 1.0.x.
+
+- Find scanners (`scan`, `pickScanner` on web), Bluetooth state and permissions.
+- Connect with automatic clock set, ID, firmware version and name.
+- Live tags, `syncTags` (save then acknowledge), `downloadTags`, `ack`.
+- `readCounts`, `delete`, `deleteAll`, `factoryReset`, rename, clock read/set.
+- Background reconnect with state stream.
+- Typed exceptions.
+- Runs on Android, iOS, macOS, Windows, Linux and web via `universal_ble`.
