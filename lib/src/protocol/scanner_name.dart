@@ -11,7 +11,6 @@ abstract final class ScannerName {
   ///
   /// Throws [ArgumentError] unless [name] is 1–26 printable ASCII characters
   /// (0x20–0x7E).
-  // REVIEW: Rejects up front instead of letting the firmware silently truncate or replace bytes with '?'.
   static Uint8List encode(String name) {
     if (name.isEmpty || name.length > maxLength) {
       throw ArgumentError.value(name, 'name', 'Must be 1–$maxLength characters');

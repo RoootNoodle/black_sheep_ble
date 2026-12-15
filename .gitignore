@@ -7,7 +7,6 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 
-# REVIEW: A library does not commit its lock file; apps using it resolve their own versions. The example app keeps its own lock file.
 /pubspec.lock
 
 # Generated docs and coverage
