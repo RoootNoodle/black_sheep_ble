@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- `liveTags` no longer emits a `NotConnectedException` when the app calls
+  `disconnect()` while live tags are still being switched on. The stream now
+  just closes.
+
 ## 0.1.0
 
 First version, for scanner firmware 1.0.x.

@@ -137,7 +137,6 @@ class BlackSheepScanner {
     if (_has(BlackSheepUuids.scannerName)) {
       _name = ScannerName.decode(await _read(BlackSheepUuids.scannerName, 'read SCANNER_NAME'));
     }
-    // REVIEW: TAG_DATA is subscribed for the whole session because the firmware does not check the CCCD; records sent before subscribing would be lost.
     await _setNotify(BlackSheepUuids.tagData, true);
     if (_liveController.hasListener) {
       _liveNotifyOn = true;
@@ -228,9 +227,9 @@ class BlackSheepScanner {
   void _onLiveListen() {
     if (_state != ScannerConnectionState.ready || _liveNotifyOn) return;
     _liveNotifyOn = true;
-    unawaited(_setNotify(BlackSheepUuids.tagEvent, true).catchError((Object e) {
+    unawaited(_setNotify(BlackSheepUuids.tagEvent, true).catchError((Object error) {
       _liveNotifyOn = false;
-      if (!_liveController.isClosed) _liveController.addError(e);
+      if (!_closed && !_liveController.isClosed) _liveController.addError(error);
     }));
   }
 
@@ -358,7 +357,6 @@ class BlackSheepScanner {
   }) async {
     var acknowledged = 0;
     try {
-      // REVIEW: await-for processes one record at a time; arrivals buffer in the session, so slow saves do not trip the idle timeout.
       await for (final record in _startDownload(TagFilter.unsynced, idleTimeout, onProgress)) {
         await onRecord(record);
         await ack(record);
@@ -409,7 +407,6 @@ class BlackSheepScanner {
 
   // ------------------------------------------------------------- download
 
-  // REVIEW: Plain function so the busy flag is claimed synchronously; an async* body would only start on listen.
   Stream<TagRecord> _startDownload(TagFilter filter, Duration? idleTimeout, DownloadProgress? onProgress) {
     _ensureReady();
     if (_downloadBusy) {
@@ -537,7 +534,6 @@ class _DownloadSession {
   void _arm() {
     _timer?.cancel();
     if (_received >= expected) {
-      // REVIEW: Short settle wait after reaching the count catches a scan stored between the TAG_COUNT read and the scanner's snapshot.
       _timer = Timer(settleTime, _complete);
     } else {
       _timer = Timer(idleTimeout,

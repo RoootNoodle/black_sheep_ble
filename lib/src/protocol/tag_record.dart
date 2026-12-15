@@ -57,7 +57,6 @@ class TagRecord {
           'Tag record must be $byteLength bytes, got ${bytes.length}');
     }
     final data = ByteData.sublistView(Uint8List.fromList(bytes));
-    // REVIEW: uint64 read as two uint32 halves into a BigInt; ByteData.getUint64 throws on web and Dart ints lose precision there.
     final low = data.getUint32(4, Endian.little);
     final high = data.getUint32(8, Endian.little);
     return TagRecord(

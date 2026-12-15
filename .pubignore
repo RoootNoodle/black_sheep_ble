@@ -1,0 +1,36 @@
+# Dart / Flutter tooling
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+/pubspec.lock
+
+# Generated docs and coverage
+doc/api/
+coverage/
+
+# Flutter version managers
+.fvm/
+.fvmrc
+
+# IDEs and editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+CLAUDE.md

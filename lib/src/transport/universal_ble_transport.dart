@@ -12,7 +12,6 @@ import 'ble_transport.dart';
 class UniversalBleTransport implements BleTransport {
   UniversalBleTransport();
 
-  // REVIEW: Android blocks apps that start more than 5 scans in 30 s (SCAN_FAILED_SCANNING_TOO_FREQUENTLY); we allow 4 to keep a margin. Static because the limit is per app.
   static const _scanWindow = Duration(seconds: 30);
   static const _maxScansPerWindow = 4;
   static final List<DateTime> _androidScanStarts = [];
@@ -53,7 +52,6 @@ class UniversalBleTransport implements BleTransport {
           await ub.UniversalBle.startScan(
             scanFilter: ub.ScanFilter(withServices: [serviceUuid]),
             platformConfig: ub.PlatformConfig(
-              // REVIEW: legacy: true because the scanner uses BLE 4.x advertising; without it Android only scans extended ads (scanner_app found the same with flutter_blue_plus).
               android: ub.AndroidOptions(scanMode: ub.AndroidScanMode.lowLatency, legacy: true),
               web: ub.WebOptions(optionalServices: [serviceUuid]),
             ),
@@ -108,7 +106,6 @@ class UniversalBleTransport implements BleTransport {
         break;
       } catch (e) {
         final error = _map(e);
-        // REVIEW: Android often fails the first connect to an ESP32 with GATT 133; retry like scanner_app, but not on timeout (out of range) or permission/adapter problems.
         final retry = attempt < attempts &&
             error.kind != BleTransportError.timeout &&
             error.kind != BleTransportError.permission &&
@@ -119,7 +116,6 @@ class UniversalBleTransport implements BleTransport {
       }
     }
     if (_isAndroid) {
-      // REVIEW: scanner_app requests MTU 247 after a short delay instead of during connect (a common GATT 133 cause). Tag data fits the default MTU, so failure is ignored.
       await Future<void>.delayed(_androidMtuDelay);
       try {
         await ub.UniversalBle.requestMtu(deviceId, _androidMtu, timeout: timeout);
@@ -249,7 +245,6 @@ class UniversalBleTransport implements BleTransport {
     return BleTransportException(BleTransportError.other, e.toString(), cause: e);
   }
 
-  // REVIEW: Best effort: universal_ble puts the raw ATT code in `details` on some platforms (changelog 3.1.2); the exact shape is unverified, so only an int is trusted.
   static int? _attCode(ub.UniversalBleException e) {
     final details = e.details;
     if (details is int) return details;
