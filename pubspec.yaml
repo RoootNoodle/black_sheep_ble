@@ -2,7 +2,7 @@ name: black_sheep_ble
 description: >-
   Bluetooth LE client for the MIOT Black Sheep RFID scanner: find scanners,
   receive live tags, download and acknowledge stored tags, delete, rename.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/RoootNoodle/black_sheep_ble
 
 environment:

@@ -227,9 +227,9 @@ class BlackSheepScanner {
   void _onLiveListen() {
     if (_state != ScannerConnectionState.ready || _liveNotifyOn) return;
     _liveNotifyOn = true;
-    unawaited(_setNotify(BlackSheepUuids.tagEvent, true).catchError((Object e) {
+    unawaited(_setNotify(BlackSheepUuids.tagEvent, true).catchError((Object error) {
       _liveNotifyOn = false;
-      if (!_liveController.isClosed) _liveController.addError(e);
+      if (!_closed && !_liveController.isClosed) _liveController.addError(error);
     }));
   }
 

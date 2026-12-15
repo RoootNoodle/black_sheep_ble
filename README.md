@@ -59,7 +59,7 @@ Or add it to `pubspec.yaml` yourself:
 
 ```yaml
 dependencies:
-  black_sheep_ble: ^0.1.0
+  black_sheep_ble: ^0.1.1
 ```
 
 ## Platform setup
