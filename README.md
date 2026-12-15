@@ -51,14 +51,15 @@ The BLE layer is [`universal_ble`](https://pub.dev/packages/universal_ble)
 
 ## Install
 
-The package is shared as a git repository:
+```sh
+flutter pub add black_sheep_ble
+```
+
+Or add it to `pubspec.yaml` yourself:
 
 ```yaml
 dependencies:
-  black_sheep_ble:
-    git:
-      url: <repository URL>
-      ref: v0.1.0
+  black_sheep_ble: ^0.1.0
 ```
 
 ## Platform setup

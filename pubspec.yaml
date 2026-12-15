@@ -3,8 +3,7 @@ description: >-
   Bluetooth LE client for the MIOT Black Sheep RFID scanner: find scanners,
   receive live tags, download and acknowledge stored tags, delete, rename.
 version: 0.1.0
-# REVIEW: Shared as a git repository for now, so pub.dev publishing is blocked.
-publish_to: https://onepub.dev/api/aolvavuhno/
+repository: https://github.com/RoootNoodle/black_sheep_ble
 
 environment:
   sdk: ^3.6.0
@@ -13,7 +12,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # REVIEW: BSD-3 licensed and supports Android, iOS, macOS, Windows, Linux and web (chosen over flutter_blue_plus, which needs a paid licence for companies).
   universal_ble: ^3.4.2
 
 dev_dependencies:
