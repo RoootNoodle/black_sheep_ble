@@ -4,7 +4,7 @@ description: >-
   receive live tags, download and acknowledge stored tags, delete, rename.
 version: 0.1.0
 # REVIEW: Shared as a git repository for now, so pub.dev publishing is blocked.
-publish_to: none
+publish_to: https://onepub.dev/api/aolvavuhno/
 
 environment:
   sdk: ^3.6.0
