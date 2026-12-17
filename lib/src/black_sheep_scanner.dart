@@ -24,7 +24,8 @@ Future<BlackSheepScanner> openScanner(
   ConnectOptions options, {
   Duration downloadSettleTime = const Duration(milliseconds: 300),
 }) async {
-  final scanner = BlackSheepScanner._(transport, deviceId, options, downloadSettleTime);
+  final scanner =
+      BlackSheepScanner._(transport, deviceId, options, downloadSettleTime);
   await scanner._open();
   return scanner;
 }
@@ -35,7 +36,8 @@ Future<BlackSheepScanner> openScanner(
 /// [disconnect] (or [state] becoming [ScannerConnectionState.disconnected])
 /// connect again with [BlackSheepBle.connect].
 class BlackSheepScanner {
-  BlackSheepScanner._(this._transport, this.deviceId, this._options, this._settleTime);
+  BlackSheepScanner._(
+      this._transport, this.deviceId, this._options, this._settleTime);
 
   final BleTransport _transport;
   final ConnectOptions _options;
@@ -95,8 +97,12 @@ class BlackSheepScanner {
 
   Future<void> _open() async {
     _linkSub = _transport.connectionChanges(deviceId).listen(_onLinkChange);
-    _tagDataSub = _transport.notifications(deviceId, _svc, BlackSheepUuids.tagData).listen(_onTagData);
-    _tagEventSub = _transport.notifications(deviceId, _svc, BlackSheepUuids.tagEvent).listen(_onTagEvent);
+    _tagDataSub = _transport
+        .notifications(deviceId, _svc, BlackSheepUuids.tagData)
+        .listen(_onTagData);
+    _tagEventSub = _transport
+        .notifications(deviceId, _svc, BlackSheepUuids.tagEvent)
+        .listen(_onTagEvent);
     try {
       await _establish();
     } catch (_) {
@@ -113,12 +119,16 @@ class BlackSheepScanner {
       await _transport.connect(deviceId, timeout: _options.connectTimeout);
     } catch (e) {
       final mapped = mapTransportError(e, 'connect');
-      throw mapped is ScannerOperationException || mapped is NotConnectedException
-          ? ScannerConnectionException('Could not connect to $deviceId: ${mapped.message}', cause: e)
+      throw mapped is ScannerOperationException ||
+              mapped is NotConnectedException
+          ? ScannerConnectionException(
+              'Could not connect to $deviceId: ${mapped.message}',
+              cause: e)
           : mapped;
     }
     try {
-      _characteristics = await _transport.discoverCharacteristics(deviceId, _svc,
+      _characteristics = await _transport.discoverCharacteristics(
+          deviceId, _svc,
           timeout: _options.operationTimeout);
     } catch (e) {
       throw mapTransportError(e, 'discover services');
@@ -126,7 +136,8 @@ class BlackSheepScanner {
 
     if (_options.setClockOnConnect) await _writeClock(DateTime.now());
     if (_has(BlackSheepUuids.scannerId)) {
-      _id = ScannerId.fromBytes(await _read(BlackSheepUuids.scannerId, 'read SCANNER_ID'));
+      _id = ScannerId.fromBytes(
+          await _read(BlackSheepUuids.scannerId, 'read SCANNER_ID'));
     }
     if (_has(BlackSheepUuids.firmwareVersion)) {
       _firmwareVersion = ascii.decode(
@@ -135,7 +146,8 @@ class BlackSheepScanner {
       );
     }
     if (_has(BlackSheepUuids.scannerName)) {
-      _name = ScannerName.decode(await _read(BlackSheepUuids.scannerName, 'read SCANNER_NAME'));
+      _name = ScannerName.decode(
+          await _read(BlackSheepUuids.scannerName, 'read SCANNER_NAME'));
     }
     await _setNotify(BlackSheepUuids.tagData, true);
     if (_liveController.hasListener) {
@@ -159,7 +171,8 @@ class BlackSheepScanner {
 
   void _onLinkLost() {
     _liveNotifyOn = false;
-    _download?.fail(const NotConnectedException('Connection lost during download'));
+    _download
+        ?.fail(const NotConnectedException('Connection lost during download'));
     if (!_options.autoReconnect) {
       unawaited(_close());
       return;
@@ -187,7 +200,8 @@ class BlackSheepScanner {
     } catch (e) {
       if (_closed) return;
       _failedReconnects++;
-      developer.log('Reconnect attempt $_failedReconnects failed: $e', name: 'black_sheep_ble');
+      developer.log('Reconnect attempt $_failedReconnects failed: $e',
+          name: 'black_sheep_ble');
       _scheduleReconnect();
     }
   }
@@ -227,21 +241,27 @@ class BlackSheepScanner {
   void _onLiveListen() {
     if (_state != ScannerConnectionState.ready || _liveNotifyOn) return;
     _liveNotifyOn = true;
-    unawaited(_setNotify(BlackSheepUuids.tagEvent, true).catchError((Object error) {
+    unawaited(
+        _setNotify(BlackSheepUuids.tagEvent, true).catchError((Object error) {
       _liveNotifyOn = false;
-      if (!_closed && !_liveController.isClosed) _liveController.addError(error);
+      if (!_closed && !_liveController.isClosed) {
+        _liveController.addError(error);
+      }
     }));
   }
 
   void _onLiveCancel() {
     if (_state != ScannerConnectionState.ready || !_liveNotifyOn) return;
     _liveNotifyOn = false;
-    unawaited(_setNotify(BlackSheepUuids.tagEvent, false).catchError((Object _) {}));
+    unawaited(
+        _setNotify(BlackSheepUuids.tagEvent, false).catchError((Object _) {}));
   }
 
   void _onTagEvent(Uint8List value) {
     final record = _parse(value, 'TAG_EVENT');
-    if (record != null && !_liveController.isClosed) _liveController.add(record);
+    if (record != null && !_liveController.isClosed) {
+      _liveController.add(record);
+    }
   }
 
   void _onTagData(Uint8List value) {
@@ -249,7 +269,8 @@ class BlackSheepScanner {
     if (record == null) return;
     final download = _download;
     if (download == null) {
-      developer.log('Dropped TAG_DATA record with no download running: $record', name: 'black_sheep_ble');
+      developer.log('Dropped TAG_DATA record with no download running: $record',
+          name: 'black_sheep_ble');
       return;
     }
     download.add(record);
@@ -259,7 +280,8 @@ class BlackSheepScanner {
     try {
       return TagRecord.fromBytes(value);
     } on FormatException catch (e) {
-      developer.log('Ignored malformed $source: ${e.message}', name: 'black_sheep_ble');
+      developer.log('Ignored malformed $source: ${e.message}',
+          name: 'black_sheep_ble');
       return null;
     }
   }
@@ -275,7 +297,8 @@ class BlackSheepScanner {
   /// Reads the scanner clock. `null` if it was never set.
   Future<DateTime?> readClock() async {
     _ensureReady();
-    final seconds = MiotClock.decode(await _read(BlackSheepUuids.setClock, 'read SET_CLOCK'));
+    final seconds = MiotClock.decode(
+        await _read(BlackSheepUuids.setClock, 'read SET_CLOCK'));
     return seconds == 0 ? null : MiotClock.toDateTime(seconds);
   }
 
@@ -289,7 +312,8 @@ class BlackSheepScanner {
   /// Reads the advertised name.
   Future<String> readName() async {
     _ensureReady();
-    _name = ScannerName.decode(await _read(BlackSheepUuids.scannerName, 'read SCANNER_NAME'));
+    _name = ScannerName.decode(
+        await _read(BlackSheepUuids.scannerName, 'read SCANNER_NAME'));
     return _name;
   }
 
@@ -327,7 +351,8 @@ class BlackSheepScanner {
   }) async {
     final records = <TagRecord>[];
     try {
-      await for (final record in _startDownload(filter, idleTimeout, onProgress)) {
+      await for (final record
+          in _startDownload(filter, idleTimeout, onProgress)) {
         records.add(record);
       }
     } on DownloadIncompleteException catch (e) {
@@ -357,13 +382,15 @@ class BlackSheepScanner {
   }) async {
     var acknowledged = 0;
     try {
-      await for (final record in _startDownload(TagFilter.unsynced, idleTimeout, onProgress)) {
+      await for (final record
+          in _startDownload(TagFilter.unsynced, idleTimeout, onProgress)) {
         await onRecord(record);
         await ack(record);
         acknowledged++;
       }
     } on DownloadIncompleteException catch (e) {
-      throw DownloadIncompleteException(expected: e.expected, received: acknowledged);
+      throw DownloadIncompleteException(
+          expected: e.expected, received: acknowledged);
     }
     return acknowledged;
   }
@@ -375,7 +402,8 @@ class BlackSheepScanner {
   /// [readCounts] if you need confirmation.
   Future<void> ack(TagRecord record) async {
     _ensureReady();
-    await _write(BlackSheepUuids.tagSyncAck, record.toBytes(), 'write TAG_SYNC_ACK');
+    await _write(
+        BlackSheepUuids.tagSyncAck, record.toBytes(), 'write TAG_SYNC_ACK');
   }
 
   /// Deletes the newest stored scan with the same tag ID and timestamp.
@@ -383,14 +411,16 @@ class BlackSheepScanner {
   /// The scanner reports success even when nothing matched.
   Future<void> delete(TagRecord record) async {
     _ensureReady();
-    await _write(BlackSheepUuids.deleteTag, record.toBytes(), 'write DELETE_TAG');
+    await _write(
+        BlackSheepUuids.deleteTag, record.toBytes(), 'write DELETE_TAG');
   }
 
   /// Deletes every stored scan. On an SD card they move to the scanner's
   /// deleted-history file; [factoryReset] removes that too.
   Future<void> deleteAll() async {
     _ensureReady();
-    await _write(BlackSheepUuids.deleteAllTags, const [0x01], 'write DELETE_ALL_TAGS');
+    await _write(
+        BlackSheepUuids.deleteAllTags, const [0x01], 'write DELETE_ALL_TAGS');
   }
 
   /// Erases all scan data on the scanner, including deleted history. Cannot
@@ -400,24 +430,30 @@ class BlackSheepScanner {
   Future<void> factoryReset() async {
     _ensureReady();
     if (_downloadBusy) {
-      throw const ScannerBusyException('Wait for the running download to finish before a factory reset');
+      throw const ScannerBusyException(
+          'Wait for the running download to finish before a factory reset');
     }
-    await _write(BlackSheepUuids.factoryReset, ascii.encode('delete'), 'write FACTORY_RESET');
+    await _write(BlackSheepUuids.factoryReset, ascii.encode('delete'),
+        'write FACTORY_RESET');
   }
 
   // ------------------------------------------------------------- download
 
-  Stream<TagRecord> _startDownload(TagFilter filter, Duration? idleTimeout, DownloadProgress? onProgress) {
+  Stream<TagRecord> _startDownload(
+      TagFilter filter, Duration? idleTimeout, DownloadProgress? onProgress) {
     _ensureReady();
     if (_downloadBusy) {
-      throw const ScannerBusyException('A download is already running on this connection');
+      throw const ScannerBusyException(
+          'A download is already running on this connection');
     }
     _downloadBusy = true;
-    return _downloadBody(filter, idleTimeout ?? _options.downloadIdleTimeout, onProgress);
+    return _downloadBody(
+        filter, idleTimeout ?? _options.downloadIdleTimeout, onProgress);
   }
 
   // See doc/design.md, "Download completion".
-  Stream<TagRecord> _downloadBody(TagFilter filter, Duration idleTimeout, DownloadProgress? onProgress) async* {
+  Stream<TagRecord> _downloadBody(TagFilter filter, Duration idleTimeout,
+      DownloadProgress? onProgress) async* {
     _DownloadSession? session;
     try {
       final expected = (await _readCounts()).of(filter);
@@ -455,7 +491,9 @@ class BlackSheepScanner {
   // --------------------------------------------------------- GATT helpers
 
   void _ensureReady() {
-    if (_closed) throw const NotConnectedException('The scanner connection is closed');
+    if (_closed) {
+      throw const NotConnectedException('The scanner connection is closed');
+    }
     if (_state != ScannerConnectionState.ready) {
       throw NotConnectedException('The scanner is ${_state.name}');
     }
@@ -463,19 +501,25 @@ class BlackSheepScanner {
 
   bool _has(String characteristic) => _characteristics.contains(characteristic);
 
-  Future<TagCounts> _readCounts() async =>
-      TagCounts.fromBytes(await _read(BlackSheepUuids.tagCount, 'read TAG_COUNT'));
+  Future<TagCounts> _readCounts() async => TagCounts.fromBytes(
+      await _read(BlackSheepUuids.tagCount, 'read TAG_COUNT'));
 
-  Future<void> _writeClock(DateTime time) =>
-      _write(BlackSheepUuids.setClock, MiotClock.encode(MiotClock.toMiotSeconds(time)), 'write SET_CLOCK');
+  Future<void> _writeClock(DateTime time) => _write(BlackSheepUuids.setClock,
+      MiotClock.encode(MiotClock.toMiotSeconds(time)), 'write SET_CLOCK');
 
-  Future<Uint8List> _read(String characteristic, String operation) =>
-      _gatt(characteristic, operation, () => _transport.read(deviceId, _svc, characteristic,
+  Future<Uint8List> _read(String characteristic, String operation) => _gatt(
+      characteristic,
+      operation,
+      () => _transport.read(deviceId, _svc, characteristic,
           timeout: _options.operationTimeout));
 
-  Future<void> _write(String characteristic, List<int> value, String operation) =>
-      _gatt(characteristic, operation, () => _transport.write(deviceId, _svc, characteristic, value,
-          timeout: _options.operationTimeout));
+  Future<void> _write(
+          String characteristic, List<int> value, String operation) =>
+      _gatt(
+          characteristic,
+          operation,
+          () => _transport.write(deviceId, _svc, characteristic, value,
+              timeout: _options.operationTimeout));
 
   Future<void> _setNotify(String characteristic, bool enabled) => _gatt(
         characteristic,
@@ -484,7 +528,8 @@ class BlackSheepScanner {
             timeout: _options.operationTimeout),
       );
 
-  Future<T> _gatt<T>(String characteristic, String operation, Future<T> Function() call) {
+  Future<T> _gatt<T>(
+      String characteristic, String operation, Future<T> Function() call) {
     if (!_has(characteristic)) {
       return Future.error(UnsupportedScannerException(
           '$operation: the scanner firmware has no characteristic $characteristic'));
@@ -536,8 +581,10 @@ class _DownloadSession {
     if (_received >= expected) {
       _timer = Timer(settleTime, _complete);
     } else {
-      _timer = Timer(idleTimeout,
-          () => fail(DownloadIncompleteException(expected: expected, received: _received)));
+      _timer = Timer(
+          idleTimeout,
+          () => fail(DownloadIncompleteException(
+              expected: expected, received: _received)));
     }
   }
 

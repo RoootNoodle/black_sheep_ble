@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:universal_ble/universal_ble.dart' as ub;
 
@@ -21,20 +22,24 @@ class UniversalBleTransport implements BleTransport {
   static const _androidMtu = 247;
   static const _androidMtuDelay = Duration(milliseconds: 250);
 
-  bool get _isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   @override
-  Stream<BluetoothState> get adapterState => ub.UniversalBle.availabilityStream.map(_mapState);
+  Stream<BluetoothState> get adapterState =>
+      ub.UniversalBle.availabilityStream.map(_mapState);
 
   @override
-  Future<BluetoothState> getAdapterState() =>
-      _guard(() async => _mapState(await ub.UniversalBle.getBluetoothAvailabilityState()));
+  Future<BluetoothState> getAdapterState() => _guard(() async =>
+      _mapState(await ub.UniversalBle.getBluetoothAvailabilityState()));
 
   @override
-  Future<bool> hasPermissions() => _guard(() => ub.UniversalBle.hasPermissions());
+  Future<bool> hasPermissions() =>
+      _guard(() => ub.UniversalBle.hasPermissions());
 
   @override
-  Future<void> requestPermissions() => _guard(() => ub.UniversalBle.requestPermissions());
+  Future<void> requestPermissions() =>
+      _guard(() => ub.UniversalBle.requestPermissions());
 
   @override
   Stream<ScanAdvert> scan(String serviceUuid) {
@@ -44,7 +49,10 @@ class UniversalBleTransport implements BleTransport {
     out = StreamController<ScanAdvert>(
       onListen: () async {
         results = ub.UniversalBle.scanStream.listen((d) {
-          if (!out.isClosed) out.add(ScanAdvert(deviceId: d.deviceId, name: d.name, rssi: d.rssi));
+          if (!out.isClosed) {
+            out.add(
+                ScanAdvert(deviceId: d.deviceId, name: d.name, rssi: d.rssi));
+          }
         });
         try {
           await _androidScanCooldown();
@@ -52,7 +60,8 @@ class UniversalBleTransport implements BleTransport {
           await ub.UniversalBle.startScan(
             scanFilter: ub.ScanFilter(withServices: [serviceUuid]),
             platformConfig: ub.PlatformConfig(
-              android: ub.AndroidOptions(scanMode: ub.AndroidScanMode.lowLatency, legacy: true),
+              android: ub.AndroidOptions(
+                  scanMode: ub.AndroidScanMode.lowLatency, legacy: true),
               web: ub.WebOptions(optionalServices: [serviceUuid]),
             ),
           );
@@ -118,7 +127,8 @@ class UniversalBleTransport implements BleTransport {
     if (_isAndroid) {
       await Future<void>.delayed(_androidMtuDelay);
       try {
-        await ub.UniversalBle.requestMtu(deviceId, _androidMtu, timeout: timeout);
+        await ub.UniversalBle.requestMtu(deviceId, _androidMtu,
+            timeout: timeout);
       } catch (_) {}
     }
   }
@@ -131,7 +141,8 @@ class UniversalBleTransport implements BleTransport {
   }
 
   @override
-  Stream<bool> connectionChanges(String deviceId) => ub.UniversalBle.connectionStream(deviceId);
+  Stream<bool> connectionChanges(String deviceId) =>
+      ub.UniversalBle.connectionStream(deviceId);
 
   @override
   Future<Set<String>> discoverCharacteristics(
@@ -140,13 +151,17 @@ class UniversalBleTransport implements BleTransport {
     required Duration timeout,
   }) =>
       _guard(() async {
-        final services = await ub.UniversalBle.discoverServices(deviceId, timeout: timeout);
+        final services =
+            await ub.UniversalBle.discoverServices(deviceId, timeout: timeout);
         for (final service in services) {
           if (service.uuid.toLowerCase() == serviceUuid) {
-            return {for (final c in service.characteristics) c.uuid.toLowerCase()};
+            return {
+              for (final c in service.characteristics) c.uuid.toLowerCase()
+            };
           }
         }
-        throw BleTransportException(BleTransportError.notFound, 'Service $serviceUuid not found');
+        throw BleTransportException(
+            BleTransportError.notFound, 'Service $serviceUuid not found');
       });
 
   @override
@@ -156,7 +171,9 @@ class UniversalBleTransport implements BleTransport {
     String characteristicUuid, {
     required Duration timeout,
   }) =>
-      _guard(() => ub.UniversalBle.read(deviceId, serviceUuid, characteristicUuid, timeout: timeout));
+      _guard(() => ub.UniversalBle.read(
+          deviceId, serviceUuid, characteristicUuid,
+          timeout: timeout));
 
   @override
   Future<void> write(
@@ -184,13 +201,17 @@ class UniversalBleTransport implements BleTransport {
     required Duration timeout,
   }) =>
       _guard(() => enabled
-          ? ub.UniversalBle.subscribeNotifications(deviceId, serviceUuid, characteristicUuid,
-              timeout: timeout)
-          : ub.UniversalBle.unsubscribe(deviceId, serviceUuid, characteristicUuid, timeout: timeout));
+          ? ub.UniversalBle.subscribeNotifications(
+              deviceId, serviceUuid, characteristicUuid, timeout: timeout)
+          : ub.UniversalBle.unsubscribe(
+              deviceId, serviceUuid, characteristicUuid,
+              timeout: timeout));
 
   @override
-  Stream<Uint8List> notifications(String deviceId, String serviceUuid, String characteristicUuid) =>
-      ub.UniversalBle.characteristicValueStream(deviceId, characteristicUuid, serviceId: serviceUuid);
+  Stream<Uint8List> notifications(
+          String deviceId, String serviceUuid, String characteristicUuid) =>
+      ub.UniversalBle.characteristicValueStream(deviceId, characteristicUuid,
+          serviceId: serviceUuid);
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -212,7 +233,9 @@ class UniversalBleTransport implements BleTransport {
   static BleTransportException _map(Object e) {
     if (e is BleTransportException) return e;
     if (e is TimeoutException) {
-      return BleTransportException(BleTransportError.timeout, e.message ?? 'Timed out', cause: e);
+      return BleTransportException(
+          BleTransportError.timeout, e.message ?? 'Timed out',
+          cause: e);
     }
     if (e is ub.UniversalBleException) {
       final kind = switch (e.code) {
@@ -237,12 +260,15 @@ class UniversalBleTransport implements BleTransport {
           BleTransportError.notFound,
         _ => BleTransportError.gatt,
       };
-      return BleTransportException(kind, e.message, attErrorCode: _attCode(e), cause: e);
+      return BleTransportException(kind, e.message,
+          attErrorCode: _attCode(e), cause: e);
     }
     if (e is PlatformException) {
-      return BleTransportException(BleTransportError.gatt, e.message ?? e.code, cause: e);
+      return BleTransportException(BleTransportError.gatt, e.message ?? e.code,
+          cause: e);
     }
-    return BleTransportException(BleTransportError.other, e.toString(), cause: e);
+    return BleTransportException(BleTransportError.other, e.toString(),
+        cause: e);
   }
 
   static int? _attCode(ub.UniversalBleException e) {

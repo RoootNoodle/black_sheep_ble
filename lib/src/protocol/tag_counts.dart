@@ -4,7 +4,8 @@ import 'tag_record.dart';
 
 /// Stored scan counts from `TAG_COUNT` (3 × little-endian `uint32`).
 class TagCounts {
-  const TagCounts({required this.all, required this.unsynced, required this.synced});
+  const TagCounts(
+      {required this.all, required this.unsynced, required this.synced});
 
   /// Decodes the 12-byte value. Throws [FormatException] on a wrong length.
   factory TagCounts.fromBytes(List<int> bytes) {
@@ -41,5 +42,6 @@ class TagCounts {
   int get hashCode => Object.hash(all, unsynced, synced);
 
   @override
-  String toString() => 'TagCounts(all: $all, unsynced: $unsynced, synced: $synced)';
+  String toString() =>
+      'TagCounts(all: $all, unsynced: $unsynced, synced: $synced)';
 }

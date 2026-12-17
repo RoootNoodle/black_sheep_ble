@@ -23,10 +23,12 @@ class ScannerId {
   /// True when the eFuse ID was blank and the scanner used its Bluetooth MAC
   /// (bytes 0–9 zero, bytes 10–15 the MAC).
   bool get isMacFallback =>
-      _bytes.take(10).every((b) => b == 0) && _bytes.skip(10).any((b) => b != 0);
+      _bytes.take(10).every((b) => b == 0) &&
+      _bytes.skip(10).any((b) => b != 0);
 
   /// Lower-case hex without dashes (32 characters).
-  String toHex() => _bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  String toHex() =>
+      _bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
 
   @override
   String toString() {
@@ -36,7 +38,8 @@ class ScannerId {
   }
 
   @override
-  bool operator ==(Object other) => other is ScannerId && other.toHex() == toHex();
+  bool operator ==(Object other) =>
+      other is ScannerId && other.toHex() == toHex();
 
   @override
   int get hashCode => toHex().hashCode;

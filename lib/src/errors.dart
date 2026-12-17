@@ -82,7 +82,8 @@ class DownloadIncompleteException extends BlackSheepException {
     required this.expected,
     required this.received,
     this.records = const [],
-  }) : super('Received $received of $expected records before the scanner went quiet');
+  }) : super(
+            'Received $received of $expected records before the scanner went quiet');
 
   final int expected;
 

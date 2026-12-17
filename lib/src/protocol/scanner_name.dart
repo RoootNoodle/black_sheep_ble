@@ -13,7 +13,8 @@ abstract final class ScannerName {
   /// (0x20–0x7E).
   static Uint8List encode(String name) {
     if (name.isEmpty || name.length > maxLength) {
-      throw ArgumentError.value(name, 'name', 'Must be 1–$maxLength characters');
+      throw ArgumentError.value(
+          name, 'name', 'Must be 1–$maxLength characters');
     }
     final units = name.codeUnits;
     if (units.any((c) => c < 0x20 || c > 0x7E)) {

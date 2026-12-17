@@ -30,7 +30,24 @@ class FakeTransport implements BleTransport {
   List<TagRecord> stored = [];
   Uint8List clock = Uint8List(4);
   String name = ScannerName.defaultName;
-  List<int> idBytes = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff];
+  List<int> idBytes = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0xaa,
+    0xbb,
+    0xcc,
+    0xdd,
+    0xee,
+    0xff
+  ];
   String firmwareVersion = '1.0.1';
   Set<String> characteristics = {...allCharacteristics};
   bool hasService = true;
@@ -54,8 +71,10 @@ class FakeTransport implements BleTransport {
   StreamController<Uint8List> _ctrl(String c) =>
       _values.putIfAbsent(c, StreamController<Uint8List>.broadcast);
 
-  List<List<int>> writesTo(String characteristic) =>
-      [for (final w in writes) if (w.characteristic == characteristic) w.value];
+  List<List<int>> writesTo(String characteristic) => [
+        for (final w in writes)
+          if (w.characteristic == characteristic) w.value
+      ];
 
   /// The scanner disappears (out of range, battery).
   void dropLink() {
@@ -74,15 +93,18 @@ class FakeTransport implements BleTransport {
 
   void _requireConnected() {
     if (!connected) {
-      throw const BleTransportException(BleTransportError.disconnected, 'not connected');
+      throw const BleTransportException(
+          BleTransportError.disconnected, 'not connected');
     }
   }
 
   Never _att(int code) =>
-      throw BleTransportException(BleTransportError.gatt, 'ATT error', attErrorCode: code);
+      throw BleTransportException(BleTransportError.gatt, 'ATT error',
+          attErrorCode: code);
 
   @override
-  Stream<BluetoothState> get adapterState => Stream.value(BluetoothState.poweredOn);
+  Stream<BluetoothState> get adapterState =>
+      Stream.value(BluetoothState.poweredOn);
 
   @override
   Future<BluetoothState> getAdapterState() async => BluetoothState.poweredOn;
@@ -126,11 +148,13 @@ class FakeTransport implements BleTransport {
   Stream<bool> connectionChanges(String deviceId) => _link.stream;
 
   @override
-  Future<Set<String>> discoverCharacteristics(String deviceId, String serviceUuid,
+  Future<Set<String>> discoverCharacteristics(
+      String deviceId, String serviceUuid,
       {required Duration timeout}) async {
     _requireConnected();
     if (!hasService) {
-      throw const BleTransportException(BleTransportError.notFound, 'service not found');
+      throw const BleTransportException(
+          BleTransportError.notFound, 'service not found');
     }
     return characteristics;
   }
@@ -144,7 +168,8 @@ class FakeTransport implements BleTransport {
       BlackSheepUuids.setClock => clock,
       BlackSheepUuids.scannerName => Uint8List.fromList(ascii.encode(name)),
       BlackSheepUuids.scannerId => Uint8List.fromList(idBytes),
-      BlackSheepUuids.firmwareVersion => Uint8List.fromList(ascii.encode(firmwareVersion)),
+      BlackSheepUuids.firmwareVersion =>
+        Uint8List.fromList(ascii.encode(firmwareVersion)),
       _ => _att(0x02),
     };
   }
@@ -160,7 +185,8 @@ class FakeTransport implements BleTransport {
   }
 
   @override
-  Future<void> write(String deviceId, String serviceUuid, String c, List<int> value,
+  Future<void> write(
+      String deviceId, String serviceUuid, String c, List<int> value,
       {required Duration timeout}) async {
     _requireConnected();
     writes.add((characteristic: c, value: List.of(value)));
@@ -215,16 +241,21 @@ class FakeTransport implements BleTransport {
   }
 
   @override
-  Future<void> setNotify(String deviceId, String serviceUuid, String c, bool enabled,
+  Future<void> setNotify(
+      String deviceId, String serviceUuid, String c, bool enabled,
       {required Duration timeout}) async {
     _requireConnected();
     enabled ? notifyEnabled.add(c) : notifyEnabled.remove(c);
   }
 
   @override
-  Stream<Uint8List> notifications(String deviceId, String serviceUuid, String c) =>
+  Stream<Uint8List> notifications(
+          String deviceId, String serviceUuid, String c) =>
       _ctrl(c).stream;
 }
 
-TagRecord record(int i, {bool sent = false}) =>
-    TagRecord(timestamp: 1000 + i, tagId: BigInt.from(982000000000000 + i), sent: sent, typeCode: 1);
+TagRecord record(int i, {bool sent = false}) => TagRecord(
+    timestamp: 1000 + i,
+    tagId: BigInt.from(982000000000000 + i),
+    sent: sent,
+    typeCode: 1);

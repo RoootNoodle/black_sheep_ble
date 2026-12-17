@@ -1,5 +1,12 @@
 /// State of the phone's Bluetooth adapter.
-enum BluetoothState { unknown, resetting, unsupported, unauthorized, poweredOff, poweredOn }
+enum BluetoothState {
+  unknown,
+  resetting,
+  unsupported,
+  unauthorized,
+  poweredOff,
+  poweredOn
+}
 
 /// State of a [BlackSheepScanner] connection. See doc/design.md, "Connection state machine".
 enum ScannerConnectionState {
@@ -20,7 +27,8 @@ enum ScannerConnectionState {
 
 /// A scanner found by [BlackSheepBle.scan] or [BlackSheepBle.pickScanner].
 class DiscoveredScanner {
-  const DiscoveredScanner({required this.deviceId, required this.name, this.rssi});
+  const DiscoveredScanner(
+      {required this.deviceId, required this.name, this.rssi});
 
   /// Platform device ID to pass to [BlackSheepBle.connect]. A MAC address on
   /// Android, a per-phone UUID on Apple platforms, a browser-issued ID on web.

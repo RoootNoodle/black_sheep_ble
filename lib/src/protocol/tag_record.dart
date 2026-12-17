@@ -39,7 +39,8 @@ class TagRecord {
       throw RangeError.range(timestamp, 0, MiotClock.maxSeconds, 'timestamp');
     }
     if (tagId.isNegative || tagId > _maxUint64) {
-      throw ArgumentError.value(tagId, 'tagId', 'Must fit in an unsigned 64-bit integer');
+      throw ArgumentError.value(
+          tagId, 'tagId', 'Must fit in an unsigned 64-bit integer');
     }
     if (typeCode < 0 || typeCode > 0xFF) {
       throw RangeError.range(typeCode, 0, 0xFF, 'typeCode');
@@ -109,7 +110,8 @@ class TagRecord {
   bool isSameScan(TagRecord other) =>
       timestamp == other.timestamp && tagId == other.tagId;
 
-  TagRecord copyWith({int? timestamp, BigInt? tagId, bool? sent, int? typeCode}) =>
+  TagRecord copyWith(
+          {int? timestamp, BigInt? tagId, bool? sent, int? typeCode}) =>
       TagRecord(
         timestamp: timestamp ?? this.timestamp,
         tagId: tagId ?? this.tagId,
