@@ -237,6 +237,9 @@ These come from the scanner firmware:
 
 ## Further reading
 
+- [doc/app_guide.md](doc/app_guide.md): how to build an app around the
+  package (structure, connect flow, storing scans, errors, lifecycle). AI
+  assistants: see [llms.txt](llms.txt).
 - [doc/protocol.md](doc/protocol.md): GATT table and byte layouts.
 - [doc/design.md](doc/design.md): how the package works inside (operation
   queue, download completion, connection state machine, Android workarounds).
