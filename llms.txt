@@ -1,0 +1,69 @@
+# black_sheep_ble
+
+> Flutter package for the MIOT Black Sheep RFID scanner over Bluetooth LE. Find scanners, receive live tags, download and acknowledge stored tags, delete, rename. Android, iOS, macOS, Windows, Linux, web. Import only `package:black_sheep_ble/black_sheep_ble.dart`.
+
+<!-- REVIEW: Written for AI assistants (llmstxt.org format). Rules and names only; details are linked, so this stays short enough for an assistant's context. -->
+
+## Rules (MUST follow)
+
+- MUST save a scan permanently BEFORE acknowledging it. Prefer `scanner.syncTags(onRecord: save)`; it acknowledges each record only after `onRecord` completes.
+- MUST make saving idempotent. Unique key: `scanner.id.toString()` + `record.tagIdString` + `record.timestamp`. The same scan can arrive twice (live and sync, or after a failed ack).
+- NEVER call `delete`, `deleteAll` or `factoryReset` unless the user explicitly asked. They cannot be undone.
+- NEVER call `ack()` from a widget, or before the save completed.
+- Create ONE `BlackSheepBle` per app. Keep the `BlackSheepScanner` in a service/controller, not in widget state.
+- After connect: run `syncTags` first, then listen to `liveTags`. Run `syncTags` again whenever `stateChanges` returns to `ready`.
+- Web: use `ble.pickScanner()` (`kIsWeb`); `scan()` is native only.
+- Only one download at a time; a second throws `ScannerBusyException`. Disable the sync action while one runs.
+- Call `scanner.disconnect()` when done: the scanner serves one phone at a time.
+- Catch `BlackSheepException` subtypes; never catch `PlatformException` or `universal_ble` types (the package does not throw them).
+- Store `tagId` as text (`tagIdString`); it is a `BigInt`. `scannedAt` is UTC.
+- Do not use `deviceId` as a scanner identity across phones (per-phone UUID on iOS/macOS). Use `scanner.id` (nullable on old firmware).
+- Do not claim the scanner is secure: it has no BLE authentication.
+- The app must declare Bluetooth permissions itself (README, "Platform setup").
+
+## API
+
+- `BlackSheepBle()`: `getBluetoothState()`, `bluetoothState` (stream), `hasPermissions()`, `requestPermissions()`, `scan({timeout})` (stream of `DiscoveredScanner`, repeats; key by `deviceId`), `pickScanner()` (web), `connect(deviceId, {options: ConnectOptions(...)})`.
+- `BlackSheepScanner`: `id` (`ScannerId?`), `firmwareVersion`, `name`, `state`, `stateChanges` (`connecting`, `ready`, `reconnecting`, `disconnected`), `liveTags` (stream of `TagRecord`), `syncTags({onRecord, onProgress})` → count, `downloadTags(TagFilter.all|unsynced|synced)` (no ack), `ack(record)`, `readCounts()` → `TagCounts(all, unsynced, synced)`, `setName(name)` (1–26 printable ASCII, else `ArgumentError`), `resetName()`, `readClock()`, `syncClock()`, `delete(record)`, `deleteAll()`, `factoryReset()`, `disconnect()`.
+- `TagRecord`: `tagId` (`BigInt`), `tagIdString`, `tagIdPadded` (15 digits), `timestamp`, `scannedAt` (UTC), `sent`, `type`, `isSameScan(other)`.
+- Errors (all extend `BlackSheepException`): `BluetoothUnavailableException`, `BlePermissionException`, `ScannerConnectionException`, `NotConnectedException` (while reconnecting or closed), `UnsupportedScannerException` (old firmware lacks a feature), `ScannerBusyException` (retry later), `DownloadIncompleteException` (`expected`, `received`, `records`; saved records are safe), `ScannerOperationException` (`operation`, `attErrorCode`).
+- A `disconnected` scanner object is finished; call `ble.connect()` again. The package reconnects by itself while `reconnecting`.
+
+## Snippets
+
+```dart
+final ble = BlackSheepBle(); // one per app
+if (!await ble.hasPermissions()) await ble.requestPermissions();
+final found = kIsWeb
+    ? await ble.pickScanner()
+    : await ble.scan(timeout: const Duration(seconds: 15)).first;
+final scanner = await ble.connect(found.deviceId); // sets the clock
+
+Future<void> saveScan(TagRecord record) => database.insertOrIgnore(
+      scannerId: scanner.id.toString(),
+      tagId: record.tagIdString,
+      timestamp: record.timestamp,
+    );
+
+await scanner.syncTags(onRecord: saveScan); // saves, then acks each
+
+final liveSubscription = scanner.liveTags.listen((record) async {
+  await saveScan(record);
+  try {
+    await scanner.ack(record);
+  } on BlackSheepException {
+    // Not acked: the next syncTags delivers it again.
+  }
+});
+
+// When finished:
+await liveSubscription.cancel();
+await scanner.disconnect();
+```
+
+## Docs
+
+- [App guide](doc/app_guide.md): app structure, connect flow, storing, errors, lifecycle, testing with a fake `BleTransport`.
+- [README](README.md): install, platform setup (permissions), full usage, error table, limits, compatibility.
+- [Protocol](doc/protocol.md): GATT table and byte layouts (only needed for a custom `BleTransport`).
+- [Example app](example/lib/main.dart)

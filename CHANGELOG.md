@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Docs: new app guide (`doc/app_guide.md`) on structuring an app around the
+  package, and `llms.txt` with the same rules for AI coding assistants. No
+  code changes.
+
 ## 0.1.1
 
 - `liveTags` no longer emits a `NotConnectedException` when the app calls
