@@ -5,13 +5,17 @@ import 'transport/ble_transport.dart';
 BlackSheepException mapTransportError(Object error, String operation) {
   if (error is BlackSheepException) return error;
   if (error is! BleTransportException) {
-    return ScannerOperationException(operation, 'Unexpected error: $error', cause: error);
+    return ScannerOperationException(operation, 'Unexpected error: $error',
+        cause: error);
   }
   return switch (error.kind) {
-    BleTransportError.disconnected =>
-      NotConnectedException('$operation failed: the scanner is not connected', cause: error),
-    BleTransportError.unavailable => BluetoothUnavailableException(error.message, cause: error),
-    BleTransportError.permission => BlePermissionException(error.message, cause: error),
+    BleTransportError.disconnected => NotConnectedException(
+        '$operation failed: the scanner is not connected',
+        cause: error),
+    BleTransportError.unavailable =>
+      BluetoothUnavailableException(error.message, cause: error),
+    BleTransportError.permission =>
+      BlePermissionException(error.message, cause: error),
     BleTransportError.notFound => UnsupportedScannerException(
         '$operation failed: ${error.message}. Is this a Black Sheep scanner with current firmware?',
         cause: error,

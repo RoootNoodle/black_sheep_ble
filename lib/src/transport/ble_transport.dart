@@ -3,11 +3,21 @@ import 'dart:typed_data';
 import '../models.dart';
 
 /// Kind of failure reported by a [BleTransport].
-enum BleTransportError { disconnected, timeout, unavailable, permission, notSupported, notFound, gatt, other }
+enum BleTransportError {
+  disconnected,
+  timeout,
+  unavailable,
+  permission,
+  notSupported,
+  notFound,
+  gatt,
+  other
+}
 
 /// Error thrown by every [BleTransport] method.
 class BleTransportException implements Exception {
-  const BleTransportException(this.kind, this.message, {this.attErrorCode, this.cause});
+  const BleTransportException(this.kind, this.message,
+      {this.attErrorCode, this.cause});
 
   final BleTransportError kind;
   final String message;

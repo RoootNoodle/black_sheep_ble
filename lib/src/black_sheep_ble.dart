@@ -13,17 +13,20 @@ import 'transport/universal_ble_transport.dart';
 /// Create one instance per app.
 class BlackSheepBle {
   /// Uses [UniversalBleTransport] unless another [transport] is given.
-  BlackSheepBle({BleTransport? transport}) : _transport = transport ?? UniversalBleTransport();
+  BlackSheepBle({BleTransport? transport})
+      : _transport = transport ?? UniversalBleTransport();
 
   final BleTransport _transport;
 
   /// Adapter state changes.
   Stream<BluetoothState> get bluetoothState => _transport.adapterState;
 
-  Future<BluetoothState> getBluetoothState() => _call('read Bluetooth state', _transport.getAdapterState);
+  Future<BluetoothState> getBluetoothState() =>
+      _call('read Bluetooth state', _transport.getAdapterState);
 
   /// Whether the app has the Bluetooth permissions it needs (Android, Apple).
-  Future<bool> hasPermissions() => _call('check permissions', _transport.hasPermissions);
+  Future<bool> hasPermissions() =>
+      _call('check permissions', _transport.hasPermissions);
 
   /// Asks the user for Bluetooth permissions.
   ///
@@ -35,7 +38,8 @@ class BlackSheepBle {
     } catch (e) {
       final mapped = mapTransportError(e, 'request permissions');
       if (mapped is BluetoothUnavailableException) throw mapped;
-      throw BlePermissionException('Bluetooth permission was not granted', cause: e);
+      throw BlePermissionException('Bluetooth permission was not granted',
+          cause: e);
     }
   }
 
@@ -52,8 +56,10 @@ class BlackSheepBle {
     out = StreamController<DiscoveredScanner>(
       onListen: () {
         sub = _transport.scan(BlackSheepUuids.service).listen(
-              (a) => out.add(DiscoveredScanner(deviceId: a.deviceId, name: a.name ?? '', rssi: a.rssi)),
-              onError: (Object e, StackTrace s) => out.addError(mapTransportError(e, 'scan'), s),
+              (a) => out.add(DiscoveredScanner(
+                  deviceId: a.deviceId, name: a.name ?? '', rssi: a.rssi)),
+              onError: (Object e, StackTrace s) =>
+                  out.addError(mapTransportError(e, 'scan'), s),
               onDone: out.close,
             );
         if (timeout != null) {
@@ -76,8 +82,10 @@ class BlackSheepBle {
   /// This is how scanners are found on web (Chrome and Edge), where background
   /// scanning is not available.
   Future<DiscoveredScanner> pickScanner() async {
-    final a = await _call('pick scanner', () => _transport.pickDevice(BlackSheepUuids.service));
-    return DiscoveredScanner(deviceId: a.deviceId, name: a.name ?? '', rssi: a.rssi);
+    final a = await _call(
+        'pick scanner', () => _transport.pickDevice(BlackSheepUuids.service));
+    return DiscoveredScanner(
+        deviceId: a.deviceId, name: a.name ?? '', rssi: a.rssi);
   }
 
   /// Connects to the scanner with [deviceId] and sets up the session: sets

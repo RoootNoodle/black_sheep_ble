@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_transport.dart';
 
-Future<void> settle([int ms = 20]) => Future<void>.delayed(Duration(milliseconds: ms));
+Future<void> settle([int ms = 20]) =>
+    Future<void>.delayed(Duration(milliseconds: ms));
 
 void main() {
   late FakeTransport fake;
@@ -16,11 +17,13 @@ void main() {
     ble = BlackSheepBle(transport: fake);
   });
 
-  Future<BlackSheepScanner> connect([ConnectOptions options = const ConnectOptions()]) =>
+  Future<BlackSheepScanner> connect(
+          [ConnectOptions options = const ConnectOptions()]) =>
       ble.connect(FakeTransport.deviceId, options: options);
 
   group('connect', () {
-    test('sets the clock, reads identity and subscribes to downloads only', () async {
+    test('sets the clock, reads identity and subscribes to downloads only',
+        () async {
       final s = await connect();
 
       expect(s.state, ScannerConnectionState.ready);
@@ -28,7 +31,8 @@ void main() {
       expect(s.firmwareVersion, '1.0.1');
       expect(s.name, 'MIOT-Black-Sheep');
 
-      final clock = MiotClock.decode(fake.writesTo(BlackSheepUuids.setClock).single);
+      final clock =
+          MiotClock.decode(fake.writesTo(BlackSheepUuids.setClock).single);
       expect(clock, closeTo(MiotClock.toMiotSeconds(DateTime.now()), 5));
       expect(fake.notifyEnabled, {BlackSheepUuids.tagData});
     });
@@ -38,8 +42,10 @@ void main() {
       expect(fake.writesTo(BlackSheepUuids.setClock), isEmpty);
     });
 
-    test('older firmware without optional characteristics still connects', () async {
-      fake.characteristics.removeAll({BlackSheepUuids.firmwareVersion, BlackSheepUuids.scannerId});
+    test('older firmware without optional characteristics still connects',
+        () async {
+      fake.characteristics.removeAll(
+          {BlackSheepUuids.firmwareVersion, BlackSheepUuids.scannerId});
       final s = await connect();
       expect(s.firmwareVersion, isNull);
       expect(s.id, isNull);
@@ -58,7 +64,8 @@ void main() {
   });
 
   group('liveTags', () {
-    test('subscribes on first listener and unsubscribes on the last cancel', () async {
+    test('subscribes on first listener and unsubscribes on the last cancel',
+        () async {
       final s = await connect();
       final received = <TagRecord>[];
       final sub = s.liveTags.listen(received.add);
@@ -90,27 +97,32 @@ void main() {
       final s = await connect();
       final progress = <int>[];
 
-      final all = await s.downloadTags(TagFilter.all, onProgress: (n, of) => progress.add(n));
+      final all = await s.downloadTags(TagFilter.all,
+          onProgress: (n, of) => progress.add(n));
       expect(all, fake.stored);
       expect(progress, [1, 2, 3]);
 
       expect(await s.downloadTags(TagFilter.unsynced), [record(1), record(3)]);
       expect(await s.downloadTags(TagFilter.synced), [record(2, sent: true)]);
-      expect(fake.stored.where((r) => r.sent), hasLength(1), reason: 'download must not ack');
+      expect(fake.stored.where((r) => r.sent), hasLength(1),
+          reason: 'download must not ack');
     });
 
-    test('returns empty without triggering when there is nothing to send', () async {
+    test('returns empty without triggering when there is nothing to send',
+        () async {
       final s = await connect();
       expect(await s.downloadTags(TagFilter.all), isEmpty);
       expect(fake.writesTo(BlackSheepUuids.getAllTags), isEmpty);
     });
 
-    test('fails with the partial records when the scanner goes quiet', () async {
+    test('fails with the partial records when the scanner goes quiet',
+        () async {
       fake.stored = [record(1), record(2), record(3)];
       fake.dumpStopAfter = 2;
       final s = await connect();
       await expectLater(
-        s.downloadTags(TagFilter.all, idleTimeout: const Duration(milliseconds: 100)),
+        s.downloadTags(TagFilter.all,
+            idleTimeout: const Duration(milliseconds: 100)),
         throwsA(isA<DownloadIncompleteException>()
             .having((e) => e.expected, 'expected', 3)
             .having((e) => e.received, 'received', 2)
@@ -122,7 +134,8 @@ void main() {
       fake.stored = [record(1)];
       final s = await connect();
       final first = s.downloadTags(TagFilter.all);
-      await expectLater(s.downloadTags(TagFilter.all), throwsA(isA<ScannerBusyException>()));
+      await expectLater(
+          s.downloadTags(TagFilter.all), throwsA(isA<ScannerBusyException>()));
       expect(await first, [record(1)]);
     });
 
@@ -130,8 +143,10 @@ void main() {
       fake.stored = [record(1)];
       fake.rejectNextTrigger = true;
       final s = await connect();
-      await expectLater(s.downloadTags(TagFilter.all), throwsA(isA<ScannerBusyException>()));
-      expect(await s.downloadTags(TagFilter.all), [record(1)], reason: 'busy flag must be released');
+      await expectLater(
+          s.downloadTags(TagFilter.all), throwsA(isA<ScannerBusyException>()));
+      expect(await s.downloadTags(TagFilter.all), [record(1)],
+          reason: 'busy flag must be released');
     });
 
     test('fails with NotConnectedException when the link drops', () async {
@@ -153,7 +168,8 @@ void main() {
       final saved = <TagRecord>[];
 
       final count = await s.syncTags(onRecord: (r) async {
-        expect(fake.writesTo(BlackSheepUuids.tagSyncAck), hasLength(saved.length),
+        expect(
+            fake.writesTo(BlackSheepUuids.tagSyncAck), hasLength(saved.length),
             reason: 'record must not be acked before it is saved');
         await Future<void>.delayed(const Duration(milliseconds: 5));
         saved.add(r);
@@ -209,35 +225,42 @@ void main() {
     test('delete, deleteAll and counts', () async {
       fake.stored = [record(1), record(2, sent: true), record(3)];
       final s = await connect();
-      expect(await s.readCounts(), const TagCounts(all: 3, unsynced: 2, synced: 1));
+      expect(await s.readCounts(),
+          const TagCounts(all: 3, unsynced: 2, synced: 1));
 
       await s.delete(record(2).copyWith(sent: false, typeCode: 0));
       expect(fake.stored, [record(1), record(3)]);
 
       await s.deleteAll();
-      expect(await s.readCounts(), const TagCounts(all: 0, unsynced: 0, synced: 0));
+      expect(await s.readCounts(),
+          const TagCounts(all: 0, unsynced: 0, synced: 0));
     });
 
     test('factoryReset writes exactly "delete"', () async {
       fake.stored = [record(1)];
       final s = await connect();
       await s.factoryReset();
-      expect(fake.writesTo(BlackSheepUuids.factoryReset).single, ascii.encode('delete'));
+      expect(fake.writesTo(BlackSheepUuids.factoryReset).single,
+          ascii.encode('delete'));
       expect(fake.stored, isEmpty);
     });
 
-    test('a missing characteristic throws UnsupportedScannerException', () async {
+    test('a missing characteristic throws UnsupportedScannerException',
+        () async {
       fake.characteristics.remove(BlackSheepUuids.factoryReset);
       final s = await connect();
-      await expectLater(s.factoryReset(), throwsA(isA<UnsupportedScannerException>()));
+      await expectLater(
+          s.factoryReset(), throwsA(isA<UnsupportedScannerException>()));
     });
   });
 
   group('connection loss', () {
     const fast = ConnectOptions(reconnectDelay: Duration(milliseconds: 10));
 
-    test('reconnects, sets the clock again and restores live notifications', () async {
-      final s = await connect(const ConnectOptions(reconnectDelay: Duration(milliseconds: 60)));
+    test('reconnects, sets the clock again and restores live notifications',
+        () async {
+      final s = await connect(
+          const ConnectOptions(reconnectDelay: Duration(milliseconds: 60)));
       final states = <ScannerConnectionState>[];
       s.stateChanges.listen(states.add);
       s.liveTags.listen((_) {});
@@ -249,9 +272,11 @@ void main() {
       await expectLater(s.readCounts(), throwsA(isA<NotConnectedException>()));
 
       await settle(200);
-      expect(states, [ScannerConnectionState.reconnecting, ScannerConnectionState.ready]);
+      expect(states,
+          [ScannerConnectionState.reconnecting, ScannerConnectionState.ready]);
       expect(fake.writesTo(BlackSheepUuids.setClock), hasLength(2));
-      expect(fake.notifyEnabled, {BlackSheepUuids.tagData, BlackSheepUuids.tagEvent});
+      expect(fake.notifyEnabled,
+          {BlackSheepUuids.tagData, BlackSheepUuids.tagEvent});
     });
 
     test('keeps retrying after failed attempts', () async {

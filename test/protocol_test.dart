@@ -42,8 +42,10 @@ void main() {
 
     test('rejects wrong lengths and out-of-range values', () {
       expect(() => TagRecord.fromBytes(Uint8List(12)), throwsFormatException);
-      expect(() => TagRecord(timestamp: -1, tagId: BigInt.zero), throwsRangeError);
-      expect(() => TagRecord(timestamp: 0, tagId: BigInt.one << 64), throwsArgumentError);
+      expect(
+          () => TagRecord(timestamp: -1, tagId: BigInt.zero), throwsRangeError);
+      expect(() => TagRecord(timestamp: 0, tagId: BigInt.one << 64),
+          throwsArgumentError);
     });
 
     test('isSameScan ignores sent and type', () {
@@ -70,18 +72,23 @@ void main() {
 
     test('works with local times', () {
       final utc = DateTime.utc(2026, 6, 1, 12);
-      expect(MiotClock.toMiotSeconds(utc.toLocal()), MiotClock.toMiotSeconds(utc));
+      expect(
+          MiotClock.toMiotSeconds(utc.toLocal()), MiotClock.toMiotSeconds(utc));
     });
 
     test('rejects times outside the uint32 range', () {
-      expect(() => MiotClock.toMiotSeconds(DateTime.utc(2025, 12, 31, 23, 59, 59)), throwsArgumentError);
-      expect(() => MiotClock.toMiotSeconds(DateTime.utc(2163)), throwsArgumentError);
+      expect(
+          () => MiotClock.toMiotSeconds(DateTime.utc(2025, 12, 31, 23, 59, 59)),
+          throwsArgumentError);
+      expect(() => MiotClock.toMiotSeconds(DateTime.utc(2163)),
+          throwsArgumentError);
       expect(MiotClock.toMiotSeconds(DateTime.utc(2026)), 0);
     });
   });
 
   test('ScannerId formats like the MIOT apps and detects the MAC fallback', () {
-    final id = ScannerId.fromBytes(hex('00 00 00 00 00 00 00 00 00 00 aa bb cc dd ee ff'));
+    final id = ScannerId.fromBytes(
+        hex('00 00 00 00 00 00 00 00 00 00 aa bb cc dd ee ff'));
     expect(id.toString(), '00000000-0000-0000-0000-aabbccddeeff');
     expect(id.isMacFallback, isTrue);
     expect(ScannerId.fromBytes(List.filled(16, 1)).isMacFallback, isFalse);

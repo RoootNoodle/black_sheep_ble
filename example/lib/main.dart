@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 
 final ble = BlackSheepBle();
 
-void main() => runApp(const MaterialApp(title: 'Black Sheep BLE', home: FindScannerPage()));
+void main() => runApp(
+    const MaterialApp(title: 'Black Sheep BLE', home: FindScannerPage()));
 
 /// Lists nearby scanners (or opens the browser chooser on web).
 class FindScannerPage extends StatefulWidget {
@@ -65,7 +66,8 @@ class _FindScannerPageState extends State<FindScannerPage> {
     try {
       final scanner = await ble.connect(found.deviceId);
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ScannerPage(scanner: scanner)));
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => ScannerPage(scanner: scanner)));
       await scanner.disconnect();
     } on BlackSheepException catch (e) {
       _show(e.message);
@@ -75,12 +77,16 @@ class _FindScannerPageState extends State<FindScannerPage> {
   }
 
   void _show(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final scanners = _found.values.toList()..sort((a, b) => (b.rssi ?? -999).compareTo(a.rssi ?? -999));
+    final scanners = _found.values.toList()
+      ..sort((a, b) => (b.rssi ?? -999).compareTo(a.rssi ?? -999));
     return Scaffold(
       appBar: AppBar(
         title: const Text('Find a scanner'),
@@ -137,7 +143,8 @@ class _ScannerPageState extends State<ScannerPage> {
   @override
   void initState() {
     super.initState();
-    _live = _scanner.liveTags.listen(_onLiveTag, onError: (Object e) => _show('$e'));
+    _live = _scanner.liveTags
+        .listen(_onLiveTag, onError: (Object e) => _show('$e'));
     unawaited(_refreshCounts());
   }
 
@@ -199,10 +206,15 @@ class _ScannerPageState extends State<ScannerPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Rename scanner'),
-        content: TextField(controller: controller, maxLength: ScannerName.maxLength),
+        content:
+            TextField(controller: controller, maxLength: ScannerName.maxLength),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Save')),
+          TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(context, controller.text),
+              child: const Text('Save')),
         ],
       ),
     );
@@ -220,8 +232,12 @@ class _ScannerPageState extends State<ScannerPage> {
         builder: (context) => AlertDialog(
           content: Text(question),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Yes')),
+            TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Yes')),
           ],
         ),
       ) ??
@@ -234,13 +250,19 @@ class _ScannerPageState extends State<ScannerPage> {
   }
 
   Future<String?> _factoryReset() async {
-    if (!await _confirm('Erase all scan data, including deleted history? This cannot be undone.')) return null;
+    if (!await _confirm(
+        'Erase all scan data, including deleted history? This cannot be undone.')) {
+      return null;
+    }
     await _scanner.factoryReset();
     return 'Scanner reset';
   }
 
   void _show(String message) {
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
@@ -258,7 +280,8 @@ class _ScannerPageState extends State<ScannerPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ListTile(
-                title: Text('State: ${state.name}${_busy == null ? '' : ' · $_busy'}'),
+                title: Text(
+                    'State: ${state.name}${_busy == null ? '' : ' · $_busy'}'),
                 subtitle: Text('ID ${_scanner.id ?? '-'}\n'
                     'Firmware ${_scanner.firmwareVersion ?? '-'}\n'
                     'Stored: ${c == null ? '-' : '${c.all} (${c.unsynced} unsynced)'}'),
@@ -269,17 +292,32 @@ class _ScannerPageState extends State<ScannerPage> {
                 runSpacing: 8,
                 alignment: WrapAlignment.center,
                 children: [
-                  FilledButton(onPressed: ready ? () => _run('Sync', _sync) : null, child: const Text('Sync unsynced')),
-                  OutlinedButton(onPressed: ready ? () => _run('Download', _downloadAll) : null, child: const Text('Download all')),
-                  OutlinedButton(onPressed: ready ? () => _run('Rename', _rename) : null, child: const Text('Rename')),
-                  OutlinedButton(onPressed: ready ? () => _run('Delete all', _deleteAll) : null, child: const Text('Delete all')),
-                  OutlinedButton(onPressed: ready ? () => _run('Factory reset', _factoryReset) : null, child: const Text('Factory reset')),
+                  FilledButton(
+                      onPressed: ready ? () => _run('Sync', _sync) : null,
+                      child: const Text('Sync unsynced')),
+                  OutlinedButton(
+                      onPressed:
+                          ready ? () => _run('Download', _downloadAll) : null,
+                      child: const Text('Download all')),
+                  OutlinedButton(
+                      onPressed: ready ? () => _run('Rename', _rename) : null,
+                      child: const Text('Rename')),
+                  OutlinedButton(
+                      onPressed:
+                          ready ? () => _run('Delete all', _deleteAll) : null,
+                      child: const Text('Delete all')),
+                  OutlinedButton(
+                      onPressed: ready
+                          ? () => _run('Factory reset', _factoryReset)
+                          : null,
+                      child: const Text('Factory reset')),
                 ],
               ),
               const Divider(),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text('Saved on this phone (${_saved.length})', style: Theme.of(context).textTheme.titleSmall),
+                child: Text('Saved on this phone (${_saved.length})',
+                    style: Theme.of(context).textTheme.titleSmall),
               ),
               Expanded(
                 child: ListView.builder(
