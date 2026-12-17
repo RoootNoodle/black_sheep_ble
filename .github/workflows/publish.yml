@@ -11,7 +11,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: pub.dev
+    environment: PubDev
     permissions:
       contents: read
       id-token: write
